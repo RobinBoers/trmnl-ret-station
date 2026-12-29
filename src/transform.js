@@ -37,7 +37,11 @@ const minutes = (iso) => Math.floor(Date.parse(`${iso}Z`) / 60000);
 
 function run(input, now = local_now()) {
   const settings = input.trmnl?.plugin_settings?.custom_fields_values ?? {};
+
   const stops = Object.values(input).filter((stop) => stop?.Stop);
+  const station = stops[0]?.Stop.TimingPointName ?? "RET metro";
+
+  const { aliases = {} } = JSON.parse(settings.config || "{}");
 
   const upcoming = stops
     .flatMap((stop) => Object.values(stop.Passes ?? {}))
@@ -63,7 +67,7 @@ function run(input, now = local_now()) {
   const groups = lists.map((passes) => {
     const departures = passes.slice(0, MAX_ROWS).map((p) => ({
       line: p.LinePublicNumber,
-      destination: p.DestinationName50,
+      destination: aliases[p.DestinationName50] ?? p.DestinationName50,
       time: p.TargetDepartureTime.slice(11, 16),
       delay: Math.max(
         0,
@@ -77,7 +81,7 @@ function run(input, now = local_now()) {
   });
 
   return {
-    station: stops[0]?.Stop.TimingPointName ?? "RET metro",
+    station: aliases[station] ?? station,
     updated: now.slice(11, 16),
     failed: !stops.length,
     t: strings[settings.language] ?? strings.en,

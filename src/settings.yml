@@ -114,6 +114,11 @@ custom_fields:
   - English: en
   - Nederlands: nl
   default: en
+- keyname: config
+  field_type: text
+  name: Advanced config
+  description: 'JSON configuration for extra features. See the README for details.'
+  optional: true
 name: RET Station
 description: Rotterdam metro departures
 refresh_interval: 15
