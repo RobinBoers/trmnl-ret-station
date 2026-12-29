@@ -1,0 +1,60 @@
+{% template board %}
+{% assign split = false %}
+{% if groups.size > 1 %}
+  {% assign split = true %}
+  {% unless size == 'half_horizontal' %}{% assign rows = rows | divided_by: 2 %}{% endunless %}
+{% endif %}
+<style>
+  .ret { --head: 64px; --title: 36px; --text: 32px; --pad: 20px;
+    width: 100%; height: 100%; display: flex; flex-direction: column; background: #fff; color: #000;
+    font-family: "Inter Variable", Inter, sans-serif; font-weight: 700; line-height: 1; }
+  .ret--half_horizontal { --head: 44px; --title: 26px; --text: 28px; }
+  .ret--half_vertical { --head: 48px; --title: 25px; --text: 21px; --pad: 12px; }
+  .ret--quadrant { --head: 40px; --title: 24px; --text: 21px; --pad: 12px; }
+  .ret--split { --sub: 30px; --small: 18px; --text: 30px; }
+  .ret--split.ret--half_horizontal { --sub: 26px; --small: 15px; --text: 21px; --pad: 12px; }
+  .ret--split.ret--half_vertical { --sub: 28px; --small: 15px; --text: 21px; }
+  .ret--split.ret--quadrant { --head: 36px; --sub: 24px; --small: 15px; --text: 21px; }
+  .ret header, .ret li { display: flex; align-items: center; padding: 0 var(--pad); }
+  .ret header { white-space: nowrap; flex: 0 0 var(--head); justify-content: space-between; background: #000; color: #fff; font-size: var(--title); }
+  .ret main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .ret section { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+  .ret h2 { flex: 0 0 var(--sub); box-sizing: border-box; margin: 0; padding: 0 var(--pad); font-size: var(--small); font-weight: 700; line-height: calc(var(--sub) - 2px); border-bottom: 2px solid #000; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .ret section + section { border-top: 2px solid #000; }
+  .ret--half_horizontal main { flex-direction: row; }
+  .ret--half_horizontal section + section { border-top: 0; border-left: 2px solid #000; }
+  .ret ul { flex: 1; min-height: 0; margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; }
+  .ret li { flex: 0 0 calc(100% / var(--rows)); box-sizing: border-box; gap: calc(var(--pad) * .7); font-size: var(--text); }
+  .ret li + li { border-top: 1px solid #000; }
+  .ret b { flex: none; width: 1.25em; height: 1.25em; display: grid; place-items: center; background: #000; color: #fff; font-size: .92em; }
+  .ret li span { flex: 1; min-width: 0; line-height: 1.25; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .ret em { flex: none; padding: .15em .35em; border: 2px solid #000; font-size: .7em; font-style: normal; }
+  .ret time { flex: none; font-variant-numeric: tabular-nums; }
+  .ret s { text-decoration-thickness: 2px; }
+</style>
+<div class="ret ret--{{ size }}{% if split %} ret--split{% endif %}" style="--rows: {{ rows }}">
+  <header>{{ station | escape }} <time>{{ updated }}</time></header>
+  <main>
+    {% for group in groups %}
+      <section>
+        {% if split %}<h2>{{ t.towards }} {{ group.name | escape }}</h2>{% endif %}
+        <ul>
+          {% for d in group.departures limit: rows %}
+            <li>
+              <b>{{ d.line }}</b>
+              {% if d.cancelled %}
+                <span><s>{{ d.destination | escape }}</s></span><em>{{ t.cancelled }}</em>
+              {% else %}
+                <span>{{ d.destination | escape }}</span>{% if d.delay > 0 %}<em>+{{ d.delay }}</em>{% endif %}
+              {% endif %}
+              <time>{{ d.time }}</time>
+            </li>
+          {% else %}
+            <li><span>{% if failed %}{{ t.failed }}{% else %}{{ t.empty }}{% endif %}</span></li>
+          {% endfor %}
+        </ul>
+      </section>
+    {% endfor %}
+  </main>
+</div>
+{% endtemplate %}

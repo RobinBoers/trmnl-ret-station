@@ -1,0 +1,112 @@
+---
+name: RET Station
+description: Rotterdam metro departures and arrivals
+strategy: polling
+refresh_interval: 15
+polling_url: http://v0.ovapi.nl/tpc/{{ station }}
+polling_verb: GET
+polling_headers: User-Agent=trmnl-ret-station
+serverless_language: node
+no_screen_padding: 'yes'
+dark_mode: 'no'
+custom_fields:
+- keyname: author_info
+  name: About This Plugin
+  field_type: author_bio
+  category: travel
+  description: RET Metro Station was created by Robin Boers.
+  learn_more_url: https://geheimesite.nl
+  github_url: https://github.com/RobinBoers/trmnl-ret-station
+- keyname: station
+  field_type: select
+  name: Station
+  description: Select the station to show departures from.
+  options:
+  - "Alexander": "31008114,31008115"
+  - "Ambachtsland": "31008106,31008107"
+  - "Berkel Westpolder": "31008713,31008714"
+  - "Beurs": "31008004,31008005,31008138,31008139"
+  - "Binnenhof": "31008101"
+  - "Blaak": "31008134,31008137"
+  - "Blijdorp": "31008703,31008704"
+  - "Capelle Centrum": "31008096,31008097"
+  - "Capelsebrug": "31008122,31008123,31008125"
+  - "Coolhaven": "31008144,31008145"
+  - "De Akkers": "31008028,31008031"
+  - "De Terp": "31008095"
+  - "De Tochten": "31008104,31008105"
+  - "Delfshaven": "31008146,31008147"
+  - "Den Haag Centraal": "31008732"
+  - "Dijkzigt": "31008142,31008143"
+  - "Eendrachtsplein": "31008140,31008141"
+  - "Forepark": "31008723,31008724"
+  - "Gerdesiaweg": "31008130,31008133"
+  - "Graskruid": "31008112,31008113"
+  - "Heemraadlaan": "31008026,31008029"
+  - "Hesseplaats": "31008110,31008111"
+  - "Hoek van Holland Haven": "31008216,31008217"
+  - "Hoek van Holland Strand": "31008218"
+  - "Hoogvliet": "31008020,31008023"
+  - "Kralingse Zoom": "31008126,31008127,31008129"
+  - "Laan van NOI": "31008729,31008730"
+  - "Leidschendam-Voorburg": "31008725,31008726"
+  - "Leidschenveen": "31008721,31008722"
+  - "Leuvehaven": "31008006,31008007"
+  - "Maashaven": "31008010,31008011"
+  - "Maassluis Centrum": "31008209,31008210"
+  - "Maassluis West": "31008211,31008212"
+  - "Marconiplein": "31008148,31008149"
+  - "Meijersplein / Airport": "31008701,31008702"
+  - "Melanchthonweg": "31008707,31008708"
+  - "Nesselande": "31008093"
+  - "Nieuw Verlaat": "31008108,31008109"
+  - "Nootdorp": "31008719,31008720"
+  - "Oosterflank": "31008116,31008117"
+  - "Oostplein": "31008132,31008135"
+  - "Parkweg": "31008157,31008158"
+  - "Pernis": "31008163,31008164"
+  - "Pijnacker Centrum": "31008717,31008718"
+  - "Pijnacker Zuid": "31008715,31008716"
+  - "Poortugaal": "31008018,31008021"
+  - "Prinsenlaan": "31008118,31008119"
+  - "Rhoon": "31008016,31008019"
+  - "Rijnhaven": "31008008,31008009"
+  - "Rodenrijs": "31008711,31008712"
+  - "Romeynshof": "31008102,31008103"
+  - "Rotterdam Centraal": "31008000,31008001,31008700"
+  - "Schenkel": "31008120,31008121"
+  - "Schiedam Centrum": "31008155,31008156,31008173"
+  - "Schiedam Nieuwland": "31008200,31008201"
+  - "Slinge": "31008014,31008015,31008017"
+  - "Slotlaan": "31008098,31008099"
+  - "Spijkenisse Centrum": "31008024,31008027"
+  - "Stadhuis": "31008002,31008003"
+  - "Steendijkpolder": "31008213,31008214,31008215"
+  - "Troelstralaan": "31008159,31008160"
+  - "Tussenwater": "31008041,31008042,31008043,31008044"
+  - "Vijfsluizen": "31008161,31008162"
+  - "Vlaardingen Centrum": "31008204,31008205"
+  - "Vlaardingen Oost": "31008202,31008203"
+  - "Vlaardingen West": "31008206,31008208"
+  - "Voorburg 't Loo": "31008727,31008728"
+  - "Voorschoterlaan": "31008128,31008131"
+  - "Wilhelminaplein": "31008035,31008036"
+  - "Zalmplaat": "31008022,31008025"
+  - "Zuidplein": "31008012,31008013"
+  default: "31008209,31008210"
+- keyname: view
+  field_type: select
+  name: View
+  description: Show everything in one mixed list, or split by direction.
+  options:
+  - One mixed list: list
+  - Split by direction: split
+  default: list
+- keyname: language
+  field_type: select
+  name: Language
+  description: Language for the on-screen board.
+  options:
+  - English: en
+  - Nederlands: nl
+  default: en
