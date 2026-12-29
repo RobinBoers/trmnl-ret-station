@@ -1,0 +1,11 @@
+#!/bin/bash
+
+required trmnlp
+
+serve() {
+  trmnlp serve
+}
+
+install() {
+  trmnlp push
+}
