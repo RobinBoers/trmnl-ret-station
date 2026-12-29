@@ -1,66 +1,91 @@
-const minutes = iso => Math.floor(Date.parse(`${iso}Z`) / 60000)
-
-// OVapi timestamps are local time without offset; parts, as not every runtime ships all locales
-const localNow = (date = new Date()) => {
-  const { year, month, day, hour, minute, second } = Object.fromEntries(
-    new Intl.DateTimeFormat('en-US', {
-      timeZone: 'Europe/Amsterdam',
-      hourCycle: 'h23',
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit',
-    }).formatToParts(date).map(p => [p.type, p.value]))
-  return `${year}-${month}-${day}T${hour}:${minute}:${second}`
-}
-
-const departure = pass => ({
-  line: pass.LinePublicNumber,
-  destination: pass.DestinationName50,
-  time: pass.TargetDepartureTime.slice(11, 16),
-  delay: Math.max(0, minutes(pass.ExpectedDepartureTime) - minutes(pass.TargetDepartureTime)),
-  cancelled: pass.TripStopStatus == 'CANCEL',
-})
-
-const unique = xs => [...new Set(xs)]
+const MAX_ROWS = 8;
 
 const strings = {
-  en: { towards: 'Towards', cancelled: 'Cancelled', failed: 'No data from OVapi', empty: 'No departures' },
-  nl: { towards: 'Richting', cancelled: 'Rijdt niet', failed: 'Geen data van OVapi', empty: 'Geen vertrekken' },
-}
+  en: {
+    towards: "Towards",
+    cancelled: "Cancelled",
+    failed: "No data from OVapi",
+    empty: "No departures",
+  },
+  nl: {
+    towards: "Richting",
+    cancelled: "Rijdt niet",
+    failed: "Geen data van OVapi",
+    empty: "Geen vertrektijden",
+  },
+};
 
-function run(input, now = localNow()) {
-  const { view, language } = input.trmnl?.plugin_settings?.custom_fields_values ?? {}
-  const stops = Object.values(input).filter(stop => stop?.Stop)
+// This converts a date object to the local time format expected by the OVapi.
+const local_now = (date = new Date()) => {
+  const format = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Europe/Amsterdam",
+    hourCycle: "h23",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+  });
 
-  // LAST: arrivals at a terminus
+  const parts = format.formatToParts(date).map((p) => [p.type, p.value]);
+  const { year, month, day, hour, minute, second } = Object.fromEntries(parts);
+  return `${year}-${month}-${day}T${hour}:${minute}:${second}`;
+};
+
+const minutes = (iso) => Math.floor(Date.parse(`${iso}Z`) / 60000);
+
+function run(input, now = local_now()) {
+  const settings = input.trmnl?.plugin_settings?.custom_fields_values ?? {};
+  const stops = Object.values(input).filter((stop) => stop?.Stop);
+
   const upcoming = stops
-    .flatMap(stop => Object.values(stop.Passes ?? {}))
-    .filter(p => p.TransportType == 'METRO' && p.JourneyStopType != 'LAST')
-    .filter(p => p.TripStopStatus != 'PASSED' && p.ExpectedDepartureTime >= now)
-    .sort((a, b) => a.ExpectedDepartureTime.localeCompare(b.ExpectedDepartureTime))
+    .flatMap((stop) => Object.values(stop.Passes ?? {}))
+    .filter((p) => p.TransportType == "METRO")
+    .filter((p) => p.JourneyStopType != "LAST")
+    .filter((p) => p.TripStopStatus != "PASSED")
+    .filter((p) => p.ExpectedDepartureTime >= now)
+    .sort((a, b) =>
+      a.ExpectedDepartureTime.localeCompare(b.ExpectedDepartureTime),
+    );
 
-  const directions = view == 'split'
-    ? [2, 1].map(d => upcoming.filter(p => p.LineDirection == d)).filter(ps => ps.length)
-    : []
+  let lists = [upcoming];
+
+  if (settings.view == "split") {
+    const directions = [2, 1]
+      .map((d) => upcoming.filter((p) => p.LineDirection == d))
+      .filter((ps) => ps.length);
+
+    // Only show separate lists if both directions actually have departures.
+    if (directions.length) lists = directions;
+  }
+
+  const groups = lists.map((passes) => {
+    const departures = passes.slice(0, MAX_ROWS).map((p) => ({
+      line: p.LinePublicNumber,
+      destination: p.DestinationName50,
+      time: p.TargetDepartureTime.slice(11, 16),
+      delay: Math.max(
+        0,
+        minutes(p.ExpectedDepartureTime) - minutes(p.TargetDepartureTime),
+      ),
+      cancelled: p.TripStopStatus == "CANCEL",
+    }));
+
+    const destinations = new Set(departures.map((d) => d.destination));
+    return { name: [...destinations].join(" / "), departures };
+  });
 
   return {
-    station: stops[0]?.Stop.TimingPointName ?? 'RET metro',
+    station: stops[0]?.Stop.TimingPointName ?? "RET metro",
     updated: now.slice(11, 16),
     failed: !stops.length,
-    t: strings[language] ?? strings.en,
-    groups: (directions.length ? directions : [upcoming])
-      .map(ps => ps.slice(0, 8).map(departure))
-      .map(departures => ({
-        name: unique(departures.map(d => d.destination)).join(' / '),
-        departures,
-      })),
-  }
+    t: strings[settings.language] ?? strings.en,
+    groups,
+  };
 }
 
-// Docs say run(), existing recipes export transform()
+// Backwards-compatibility
 function transform(input) {
-  return run(input)
+  return run(input);
 }
