@@ -1,6 +1,6 @@
 ---
 name: RET Station
-description: Rotterdam metro departures and arrivals
+description: Rotterdam metro departures
 strategy: polling
 refresh_interval: 15
 polling_url: http://v0.ovapi.nl/tpc/{{ station }}
