@@ -8,7 +8,7 @@ framework_version:
 serverless_language: node
 refresh_interval_floor:
 polling_url: http://v0.ovapi.nl/tpc/{{ station }}
-polling_headers:
+polling_headers: User-Agent=trmnl-ret-station
 polling_body:
 id: 594202
 oauth_enabled: 'false'
