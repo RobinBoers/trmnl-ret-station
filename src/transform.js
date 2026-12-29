@@ -1,4 +1,4 @@
-const MAX_ROWS = 8;
+const MAX_ROWS = 16;
 
 const strings = {
   en: {
